@@ -1,15 +1,15 @@
-import {ApolloServer} from '@apollo/server';
-import {startServerAndCreateNextHandler} from '@as-integrations/next';
+import { ApolloServer } from '@apollo/server';
+import { startServerAndCreateNextHandler } from '@as-integrations/next';
 
-import {GraphQLScalarType} from 'graphql';
-import {connectionFromArray, type ConnectionArguments} from 'graphql-relay';
+import { GraphQLScalarType } from 'graphql';
+import { connectionFromArray, type ConnectionArguments } from 'graphql-relay';
 // @ts-ignore Cannot find module or its corresponding type declarations
 import typeDefs from '../../lib/schema/schema.graphql';
-import {PROJECT_DIRECTORY_CONFIG} from '../../lib/mocks/projectsSearchData';
-import {ISSUE_DIRECTORY_CONFIG} from '../../lib/mocks/issueSearchData';
-import {type Issue} from '../../lib/mocks/types';
-import {getSortInfoFromJql} from '../../lib/utils';
-import {projectFilter, issueSorter} from '../../lib/schema/utils';
+import { PROJECT_DIRECTORY_CONFIG } from '../../lib/mocks/projectsSearchData';
+import { ISSUE_DIRECTORY_CONFIG } from '../../lib/mocks/issueSearchData';
+import { type Issue } from '../../lib/mocks/types';
+import { getSortInfoFromJql } from '../../lib/utils';
+import { projectFilter, issueSorter } from '../../lib/schema/utils';
 
 const JSDependencyScalar = new GraphQLScalarType({
   name: 'JSDependency',
@@ -25,20 +25,21 @@ const JSDependencyScalar = new GraphQLScalarType({
   },
 });
 
-const seenDataDrivenDependencies = new Set();
-const dataDrivenDependencies = {
-  reset() {
-    seenDataDrivenDependencies.clear();
-  },
-  getModules() {
-    return Array.from(seenDataDrivenDependencies);
-  },
+type GraphQLContext = {
+  dataDrivenDependencies: Set<string>;
 };
 
-const JSFieldResolver = (args: {module: string}) => {
-  seenDataDrivenDependencies.add(args.module);
-  return args.module;
+const JSFieldResolver = (
+  args: { module?: string },
+  context?: GraphQLContext,
+) => {
+  if (args?.module) {
+    context?.dataDrivenDependencies?.add(args.module);
+    return args.module;
+  }
+  return null;
 };
+
 interface Criteria {
   id: string;
   type: 'KEYWORD' | 'MULTISELECT' | 'SELECT' | 'JQL_BUILDER_ADVANCED';
@@ -81,7 +82,7 @@ const getFilterCriteria = (criteria: Criteria[]) => {
         break;
     }
   }
-  return {searchText, selectedProjectTypes, selectedCategory, jql};
+  return { searchText, selectedProjectTypes, selectedCategory, jql };
 };
 
 const resolvers = {
@@ -89,15 +90,15 @@ const resolvers = {
   Query: {
     jira: () => ({
       projectCategories: (
-        args: {searchText: string; cloudId: string} & ConnectionArguments,
+        args: { searchText: string; cloudId: string } & ConnectionArguments,
       ) => {
         const filteredProjectCategories = PROJECT_DIRECTORY_CONFIG(
           args.cloudId,
         ).projectCategories.values.filter((projectCategory) =>
           args?.searchText?.length > 0
             ? projectCategory.name
-                .toLowerCase()
-                .search(args?.searchText.toLowerCase()) !== -1
+              .toLowerCase()
+              .search(args?.searchText.toLowerCase()) !== -1
             : true,
         );
         return {
@@ -106,15 +107,15 @@ const resolvers = {
         };
       },
       projectTypes: (
-        args: {searchText: string; cloudId: string} & ConnectionArguments,
+        args: { searchText: string; cloudId: string } & ConnectionArguments,
       ) => {
         const filteredProjectTypeDetails = PROJECT_DIRECTORY_CONFIG(
           args.cloudId,
         ).projectTypeDetails.values.filter((projectTypeDetail) =>
           args?.searchText?.length > 0
             ? projectTypeDetail.displayName
-                .toLowerCase()
-                .search(args?.searchText.toLowerCase()) !== -1
+              .toLowerCase()
+              .search(args?.searchText.toLowerCase()) !== -1
             : true,
         );
         return {
@@ -146,7 +147,7 @@ const resolvers = {
                 page = 1,
               } = args.filter;
               const page_size = 10;
-              const {searchText, selectedCategory, selectedProjectTypes} =
+              const { searchText, selectedCategory, selectedProjectTypes } =
                 getFilterCriteria(criteria);
               return {
                 __typename: 'JiraGenericDirectory',
@@ -178,8 +179,8 @@ const resolvers = {
                           (projectTypeDetail) =>
                             selectedProjectTypes?.length > 0
                               ? selectedProjectTypes.includes(
-                                  projectTypeDetail.type.toLowerCase(),
-                                )
+                                projectTypeDetail.type.toLowerCase(),
+                              )
                               : false,
                         ),
                       JiraGenericDirectoryProjectCategoriesFilterCriteria:
@@ -210,7 +211,7 @@ const resolvers = {
                   js: JSFieldResolver,
                   headers: () => {
                     const headerData = directoryConfig.headers.map(
-                      ({title, isSortable, sortDirection, sortKey}) => ({
+                      ({ title, isSortable, sortDirection, sortKey }) => ({
                         __typename: 'JiraDirectoryGenericResultHeader',
                         renderer: {
                           __typename: 'JiraDirectoryDefaultResultHeader',
@@ -223,7 +224,7 @@ const resolvers = {
                       }),
                     );
                     return {
-                      ...connectionFromArray(headerData, {first: 100}), // FIX-ME: use connectionArgs
+                      ...connectionFromArray(headerData, { first: 100 }), // FIX-ME: use connectionArgs
                       totalCount: headerData.length,
                     };
                   },
@@ -237,8 +238,8 @@ const resolvers = {
                           selectedProjectTypes?.join('').length > 0;
                         const matchesSearchText = hasSearchText
                           ? project.name
-                              .toLowerCase()
-                              .search(searchText.toLowerCase()) !== -1
+                            .toLowerCase()
+                            .search(searchText.toLowerCase()) !== -1
                           : false;
                         const matchesSelectedCategory = hasSelectedCategory
                           ? project.category?.categoryId === selectedCategory
@@ -246,8 +247,8 @@ const resolvers = {
                         const matchesSelectedProjectTypes =
                           hasSelectedProjectTypes
                             ? selectedProjectTypes.includes(
-                                project.projectType.type.toLowerCase(),
-                              )
+                              project.projectType.type.toLowerCase(),
+                            )
                             : false;
                         return projectFilter(
                           hasSearchText,
@@ -290,18 +291,18 @@ const resolvers = {
                         return firstValue === secondValue
                           ? 0
                           : sortDirection === 'DESC'
-                          ? firstValue > secondValue
-                            ? -1
-                            : 1
-                          : firstValue < secondValue
-                          ? -1
-                          : 1;
+                            ? firstValue > secondValue
+                              ? -1
+                              : 1
+                            : firstValue < secondValue
+                              ? -1
+                              : 1;
                       })
                       .map((project) => ({
                         __typename: 'JiraGenericDirectoryResultValues',
                         columns: () => {
                           const columnsData = directoryConfig.headers.map(
-                            ({renderer}) => {
+                            ({ renderer }) => {
                               const defaultGenericFieldReturn = {
                                 __typename: 'JiraGenericDirectoryResultCell',
                                 renderer: {
@@ -341,9 +342,9 @@ const resolvers = {
                                   defaultGenericFieldReturn.renderer.label.stringValue =
                                     project.simplified
                                       ? project?.projectType
-                                          ?.teamManagedDisplayName
+                                        ?.teamManagedDisplayName
                                       : project?.projectType
-                                          ?.companyManagedDisplayName;
+                                        ?.companyManagedDisplayName;
                                   return defaultGenericFieldReturn;
                                 case 'JiraProjectLeadCell':
                                   defaultGenericFieldReturn.renderer.label.stringValue =
@@ -384,21 +385,21 @@ const resolvers = {
                                       ...(project.isPrivate
                                         ? {}
                                         : {
-                                            actions: [
-                                              ...(project.isPrivate
-                                                ? []
-                                                : [
-                                                    {
-                                                      __typename:
-                                                        'JiraGenericAction',
-                                                      id:
-                                                        project.id +
-                                                        '/createAction',
-                                                      name: 'Project Settings',
-                                                    },
-                                                  ]),
-                                            ],
-                                          }),
+                                          actions: [
+                                            ...(project.isPrivate
+                                              ? []
+                                              : [
+                                                {
+                                                  __typename:
+                                                    'JiraGenericAction',
+                                                  id:
+                                                    project.id +
+                                                    '/createAction',
+                                                  name: 'Project Settings',
+                                                },
+                                              ]),
+                                          ],
+                                        }),
                                     },
                                   };
                                 default:
@@ -433,9 +434,9 @@ const resolvers = {
           case 'issues': {
             const directoryConfig = ISSUE_DIRECTORY_CONFIG(args.cloudId);
             if (directoryConfig) {
-              const {criteria = [], page = 1} = args.filter;
+              const { criteria = [], page = 1 } = args.filter;
               const page_size = 10;
-              const {jql} = getFilterCriteria(criteria);
+              const { jql } = getFilterCriteria(criteria);
               return {
                 __typename: 'JiraIssueDirectory',
                 js: JSFieldResolver,
@@ -445,7 +446,7 @@ const resolvers = {
                   return {
                     ...connectionFromArray(
                       directoryConfig.pageActions.map(
-                        (action: {type: string; name: string}) => ({
+                        (action: { type: string; name: string }) => ({
                           renderer: {
                             js: JSFieldResolver,
                             __typename: action.type,
@@ -500,7 +501,7 @@ const resolvers = {
                       }),
                     );
                     return {
-                      ...connectionFromArray(headerData, {first: 100}), // FIX-ME: use connectionArgs
+                      ...connectionFromArray(headerData, { first: 100 }), // FIX-ME: use connectionArgs
                       totalCount: headerData.length,
                     };
                   },
@@ -518,7 +519,7 @@ const resolvers = {
                         __typename: 'JiraGenericDirectoryResultValues',
                         columns: () => {
                           const columnsData = directoryConfig.headers.map(
-                            ({mapper, __typename}) => {
+                            ({ mapper, __typename }) => {
                               if (__typename === 'JiraGenericFieldConnection') {
                                 const labelMapArr = mapper(issue);
                                 return {
@@ -546,8 +547,7 @@ const resolvers = {
                                           {
                                             first: args.first,
                                             after: Buffer.from(
-                                              `arrayconnection:${
-                                                (page - 1) * page_size - 1
+                                              `arrayconnection:${(page - 1) * page_size - 1
                                               }`,
                                             ).toString('base64'),
                                             // FIX-ME: fix edge case when page > max-page-size
@@ -587,8 +587,7 @@ const resolvers = {
                                           {
                                             first: args.first,
                                             after: Buffer.from(
-                                              `arrayconnection:${
-                                                (page - 1) * page_size - 1
+                                              `arrayconnection:${(page - 1) * page_size - 1
                                               }`,
                                             ).toString('base64'),
                                             // FIX-ME: fix edge case when page > max-page-size
@@ -646,7 +645,7 @@ const resolvers = {
   },
 };
 
-const apolloServer = new ApolloServer({
+const apolloServer = new ApolloServer<GraphQLContext>({
   typeDefs,
   resolvers,
   introspection: true,
@@ -655,8 +654,10 @@ const apolloServer = new ApolloServer({
       async requestDidStart() {
         return {
           async willSendResponse(requestContext) {
-            const {response} = requestContext;
-            const dddModules = dataDrivenDependencies.getModules();
+            const { contextValue, response } = requestContext;
+            const dddModules = contextValue?.dataDrivenDependencies
+              ? Array.from(contextValue.dataDrivenDependencies)
+              : [];
             if (
               dddModules.length > 0 &&
               response.body.kind === 'single' &&
@@ -674,4 +675,8 @@ const apolloServer = new ApolloServer({
   ],
 });
 
-export default startServerAndCreateNextHandler(apolloServer);
+export default startServerAndCreateNextHandler(apolloServer, {
+  context: async () => ({
+    dataDrivenDependencies: new Set<string>(),
+  }),
+});
