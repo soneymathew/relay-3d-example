@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d1d0de799faa50110521757cf3d599f5>>
+ * @generated SignedSource<<436626403ad73e116f1161a5cba89867>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -8,10 +8,10 @@
 /* eslint-disable */
 // @ts-nocheck
 
-import { ConcreteRequest, Query } from 'relay-runtime';
+import { ConcreteRequest } from 'relay-runtime';
 export type JiraGenericDirectoryProjectCategoriesFilterCriteriaPickerQuery$variables = {
   cloudId: string;
-  searchText?: string | null;
+  searchText?: string | null | undefined;
 };
 export type JiraGenericDirectoryProjectCategoriesFilterCriteriaPickerQuery$data = {
   readonly jira: {
@@ -21,11 +21,11 @@ export type JiraGenericDirectoryProjectCategoriesFilterCriteriaPickerQuery$data 
           readonly categoryId: string;
           readonly id: string;
           readonly name: string;
-        } | null;
-      } | null> | null;
-      readonly totalCount: number | null;
-    } | null;
-  } | null;
+        } | null | undefined;
+      } | null | undefined> | null | undefined;
+      readonly totalCount: number | null | undefined;
+    } | null | undefined;
+  } | null | undefined;
 };
 export type JiraGenericDirectoryProjectCategoriesFilterCriteriaPickerQuery = {
   response: JiraGenericDirectoryProjectCategoriesFilterCriteriaPickerQuery$data;

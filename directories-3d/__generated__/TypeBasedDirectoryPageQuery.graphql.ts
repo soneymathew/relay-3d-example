@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<67f107485a3fe80c076fd7714f0ad830>>
+ * @generated SignedSource<<0f05f4cf8edb89ed7a664460c6b26808>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,27 +13,27 @@
 // @indirectDataDrivenDependency JiraGenericDirectory_directory.pageActions.edges.node.renderer {"branches":{"JiraCreateEntityAction":{"component":"JiraGenericDirectoryCreateItem","fragment":"JiraGenericDirectoryCreateItem_directory$normalization.graphql"}},"plural":true}
 // @indirectDataDrivenDependency JiraGenericDirectory_directory.result {"branches":{"JiraGenericDirectoryResult":{"component":"JiraGenericDirectoryResult","fragment":"JiraGenericDirectoryResults_content$normalization.graphql"}},"plural":false}
 
-import { ConcreteRequest, Query } from 'relay-runtime';
+import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type SortDirection = "ASC" | "DESC" | "%future added value";
 export type TypeBasedDirectoryPageQuery$variables = {
   cloudId: string;
   id: string;
-  page?: number | null;
-  searchText?: string | null;
-  selectedCategory?: string | null;
-  selectedTypes?: ReadonlyArray<string> | null;
-  sortDirection?: SortDirection | null;
-  sortField?: string | null;
+  page?: number | null | undefined;
+  searchText?: string | null | undefined;
+  selectedCategory?: string | null | undefined;
+  selectedTypes?: ReadonlyArray<string> | null | undefined;
+  sortDirection?: SortDirection | null | undefined;
+  sortField?: string | null | undefined;
 };
 export type TypeBasedDirectoryPageQuery$data = {
   readonly jira: {
     readonly directory: {
-      readonly __fragmentPropName?: string | null;
-      readonly __module_component?: string | null;
+      readonly __fragmentPropName?: string | null | undefined;
+      readonly __module_component?: string | null | undefined;
       readonly " $fragmentSpreads": FragmentRefs<"JiraGenericDirectory_directory">;
     };
-  } | null;
+  } | null | undefined;
 };
 export type TypeBasedDirectoryPageQuery = {
   response: TypeBasedDirectoryPageQuery$data;
@@ -303,6 +303,6 @@ return {
 };
 })();
 
-(node as any).hash = "a1ab000e91984f60bb4670422250d182";
+(node as any).hash = "939d7d8be333f5841750d2f7d9f623c2";
 
 export default node;

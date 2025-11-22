@@ -28,7 +28,7 @@ const query = graphql`
     $page: Int
     $sortField: String
     $sortDirection: SortDirection
-  ) @preloadable {
+  ) {
     jira {
       directory(
         cloudId: $cloudId

@@ -19,8 +19,7 @@ interface DirectoryProps {
 }
 
 const query = graphql`
-  query issuesPageQuery($cloudId: ID!, $id: ID!, $jql: String, $page: Int)
-  @preloadable {
+  query issuesPageQuery($cloudId: ID!, $id: ID!, $jql: String, $page: Int) {
     jira {
       directory(
         cloudId: $cloudId

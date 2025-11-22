@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<613f4b62a6f2025a4cba032df63972b6>>
+ * @generated SignedSource<<b51bfe2e6267d34859264ab849a45c84>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -8,11 +8,11 @@
 /* eslint-disable */
 // @ts-nocheck
 
-import { ConcreteRequest, Query } from 'relay-runtime';
+import { ConcreteRequest } from 'relay-runtime';
 export type JiraProjectType = "BUSINESS" | "PRODUCT_DISCOVERY" | "SERVICE_DESK" | "SOFTWARE" | "UNKNOWN" | "%future added value";
 export type JiraGenericDirectoryProjectTypesFilterCriteriaPickerQuery$variables = {
   cloudId: string;
-  searchText?: string | null;
+  searchText?: string | null | undefined;
 };
 export type JiraGenericDirectoryProjectTypesFilterCriteriaPickerQuery$data = {
   readonly jira: {
@@ -22,11 +22,11 @@ export type JiraGenericDirectoryProjectTypesFilterCriteriaPickerQuery$data = {
           readonly displayName: string;
           readonly id: string;
           readonly type: JiraProjectType;
-        } | null;
-      } | null> | null;
-      readonly totalCount: number | null;
-    } | null;
-  } | null;
+        } | null | undefined;
+      } | null | undefined> | null | undefined;
+      readonly totalCount: number | null | undefined;
+    } | null | undefined;
+  } | null | undefined;
 };
 export type JiraGenericDirectoryProjectTypesFilterCriteriaPickerQuery = {
   response: JiraGenericDirectoryProjectTypesFilterCriteriaPickerQuery$data;

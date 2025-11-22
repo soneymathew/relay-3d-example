@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6dd9c445f47b23a9296d53ddcab7e0c8>>
+ * @generated SignedSource<<37abcaa002937172d15f727856a0e34f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,22 +13,22 @@
 // @indirectDataDrivenDependency JiraIssueDirectory_directory.pageActions.edges.node.renderer {"branches":{"JiraCreateEntityAction":{"component":"JiraGenericDirectoryCreateItem","fragment":"JiraGenericDirectoryCreateItem_directory$normalization.graphql"}},"plural":true}
 // @indirectDataDrivenDependency JiraIssueDirectory_directory.result {"branches":{"JiraGenericDirectoryResult":{"component":"JiraGenericDirectoryResult","fragment":"JiraGenericDirectoryResults_content$normalization.graphql"}},"plural":false}
 
-import { ConcreteRequest, Query } from 'relay-runtime';
+import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type issuesPageQuery$variables = {
   cloudId: string;
   id: string;
-  jql?: string | null;
-  page?: number | null;
+  jql?: string | null | undefined;
+  page?: number | null | undefined;
 };
 export type issuesPageQuery$data = {
   readonly jira: {
     readonly directory: {
-      readonly __fragmentPropName?: string | null;
-      readonly __module_component?: string | null;
+      readonly __fragmentPropName?: string | null | undefined;
+      readonly __module_component?: string | null | undefined;
       readonly " $fragmentSpreads": FragmentRefs<"JiraIssueDirectory_directory">;
     };
-  } | null;
+  } | null | undefined;
 };
 export type issuesPageQuery = {
   response: issuesPageQuery$data;
@@ -210,6 +210,6 @@ return {
 };
 })();
 
-(node as any).hash = "a4943613d9d822ff4f97ce2873316aea";
+(node as any).hash = "72d2572b6d1ec11209bdc96e9ec0c1db";
 
 export default node;
